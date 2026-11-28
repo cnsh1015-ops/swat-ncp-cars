@@ -3,12 +3,21 @@
     "car": "Toyota Vitz 2014",
     "demand": "16.5 lakh",
     "location": "Mingora, Swat",
-    "details": "NCP, silver color, genuine condition, chilled AC"
+    "details": "NCP, silver color, genuine condition, chilled AC",
+    "link": "https://facebook.com"
   },
   {
     "car": "Daihatsu Mira 2016",
     "demand": "14.8 lakh",
     "location": "Kabal, Swat",
-    "details": "NCP, white color, push start, one piece touchup"
+    "details": "NCP, white color, push start, one piece touchup",
+    "link": "https://facebook.com"
+  },
+  {
+    "car": "PASTE CAR NAME & YEAR HERE",
+    "demand": "PASTE PRICE HERE (e.g. 19 lakh)",
+    "location": "PASTE SWAT AREA (e.g. Khwazakhela, Swat)",
+    "details": "PASTE THE FACEBOOK POST TEXT & PHONE NUMBER HERE",
+    "link": "PASTE THE FACEBOOK POST LINK HERE"
   }
 ]
