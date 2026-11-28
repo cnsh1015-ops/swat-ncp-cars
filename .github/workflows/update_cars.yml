@@ -1,0 +1,33 @@
+name: Auto Update Swat NCP Cars
+
+on:
+  schedule:
+    # Runs automatically every 6 hours
+    - cron: '0 */6 * * *'
+  # Also lets you click a "Run workflow" button anytime to test immediately
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run auto_fetch.py
+        run: python auto_fetch.py
+
+      - name: Save updated cars.json to GitHub
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Auto Bot"
+          git add cars.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update Swat NCP car listings" && git push)
