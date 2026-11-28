@@ -33,8 +33,8 @@ api_key = st.secrets["GEMINI_API_KEY"].strip()
 client = genai.Client(api_key=api_key)
 
 # ⚠️ REPLACE THESE TWO LINES WITH YOUR REAL RAW GITHUB URLs:
-JSON_URL = "https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO/main/cars.json"
-TXT_URL = "https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO/main/posts.txt"
+JSON_URL = "https://githubusercontent.com"
+TXT_URL = "https://githubusercontent.com"
 
 # 4. Cached Data Loader
 @st.cache_data(ttl=600, show_spinner="Loading latest Swat car listings...")
