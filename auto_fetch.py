@@ -22,14 +22,12 @@ def fetch_ddg_facebook_links():
             req = urllib.request.Request(url, headers=HEADERS)
             html = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", errors="ignore")
 
-            # Extract result links and titles from DuckDuckGo HTML
             matches = re.findall(r'<a[^>]+class="result__a"[^>]+href="([^"]+)"[^>]*>(.*?)</a>', html, re.S)
             snippets = re.findall(r'<a[^>]+class="result__snippet"[^>]*>(.*?)</a>', html, re.S)
 
             for i, (raw_href, raw_title) in enumerate(matches):
                 clean_title = re.sub(r"<.*?>", "", raw_title).strip()
                 clean_desc = re.sub(r"<.*?>", "", snippets[i]).strip() if i < len(snippets) else ""
-                # Extract actual URL from DuckDuckGo redirect if present
                 parsed = urllib.parse.parse_qs(urllib.parse.urlparse(raw_href).query)
                 final_url = parsed.get("uddg", [raw_href])[0]
 
@@ -43,7 +41,7 @@ def fetch_ddg_facebook_links():
                         "updated_at": datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
                     })
         except Exception as e:
-            print(f"DDG fetch error for {q}: {e}")
+            print(f"DDG error: {e}")
     return results
 
 def fetch_northwheels_swat():
@@ -53,12 +51,12 @@ def fetch_northwheels_swat():
         req = urllib.request.Request(url, headers=HEADERS)
         html = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", errors="ignore")
 
-        # Extract car listing links and titles from NorthWheels Swat NCP page
-        cards = re.findall(r'<a[^>]+href="(https://www\.northwheels\.pk/car/[^"]+)"[^>]*>(.*?)</a>', html, re.S)
+        # Match any car link on NorthWheels
+        cards = re.findall(r'<a[^>]+href="([^"]*northwheels\.pk/car/[^"]+)"[^>]*>(.*?)</a>', html, re.S)
         seen = set()
         for link, raw_text in cards:
             text = " ".join(re.sub(r"<.*?>", " ", raw_text).split())
-            if len(text) > 10 and link not in seen:
+            if len(text) > 8 and link not in seen:
                 seen.add(link)
                 results.append({
                     "title": text,
@@ -68,19 +66,21 @@ def fetch_northwheels_swat():
                     "updated_at": datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
                 })
     except Exception as e:
-        print(f"NorthWheels fetch error: {e}")
+        print(f"NorthWheels error: {e}")
     return results
 
 def main():
-    all_listings = fetch_ddg_facebook_links() + fetch_northwheels_swat()
-    print(f"Total fetched listings: {len(all_listings)}")
+    fb_cars = fetch_ddg_facebook_links()
+    nw_cars = fetch_northwheels_swat()
+    all_listings = fb_cars + nw_cars
+    print(f"Fetched {len(fb_cars)} Facebook links and {len(nw_cars)} NorthWheels cars.")
 
     if all_listings:
         with open("cars.json", "w", encoding="utf-8") as f:
             json.dump(all_listings, f, ensure_ascii=False, indent=2)
-        print("Updated cars.json successfully!")
+        print("SUCCESS: cars.json updated!")
     else:
-        print("No new listings returned; keeping existing cars.json.")
+        print("WARNING: 0 listings returned.")
 
 if __name__ == "__main__":
     main()
