@@ -44,7 +44,17 @@ if prompt := st.chat_input("Ask e.g., Show me NCP cars in Mingora with Facebook 
 
     reply_text = None
     last_error = ""
-    for model_name in ["gemini-3.8-flash", "gemini-4-hydrogen", "gemini-3.8-pro"]:
+
+    # Automatically asks Google which Gemini models are active on your API key
+    available_models = []
+    try:
+        for m in client.models.list():
+            if "gemini" in m.name.lower() and "embedding" not in m.name.lower() and "image" not in m.name.lower():
+                available_models.append(m.name)
+    except Exception as e:
+        last_error = f"ListModels error: {e}"
+
+    for model_name in available_models:
         try:
             response = client.models.generate_content(
                 model=model_name,
@@ -56,7 +66,7 @@ if prompt := st.chat_input("Ask e.g., Show me NCP cars in Mingora with Facebook 
             last_error = f"{model_name}: {e}"
 
     if not reply_text:
-        reply_text = f"⚠️ Could not connect to Gemini. Details: `{last_error}`"
+        reply_text = f"⚠️ Models found: `{available_models}` | Error: `{last_error}`"
 
     st.session_state.messages.append({"role": "assistant", "content": reply_text})
     st.chat_message("assistant").write(reply_text)
