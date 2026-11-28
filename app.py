@@ -6,7 +6,6 @@ from google import genai
 st.set_page_config(page_title="Swat NCP Car Finder", page_icon="🚗")
 st.title("🚗 Swat NCP Car Finder AI")
 
-# Strip removes any accidental spaces or newlines around your API key
 api_key = st.secrets["GEMINI_API_KEY"].strip()
 client = genai.Client(api_key=api_key)
 
@@ -45,8 +44,7 @@ if prompt := st.chat_input("Ask e.g., Show me NCP cars in Mingora with Facebook 
 
     reply_text = None
     last_error = ""
-    # Automatically tries your active AI Studio models in order
-    for model_name in ["gemini-4-hydrogen", "gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash"]:
+    for model_name in ["gemini-3.8-flash", "gemini-4-hydrogen", "gemini-3.8-pro"]:
         try:
             response = client.models.generate_content(
                 model=model_name,
