@@ -1,72 +1,64 @@
+import os
 import json
-from datetime import datetime
-from playwright.sync_api import sync_playwright
+import requests
+from google import genai
+from google.genai import types
 
-def scrape_live_swat_cars():
-    listings = []
-    seen = set()
+# 1. Add the website URLs you want to auto-fetch cars from
+TARGET_URLS = [
+    "https://northwheels.pk",
+    # You can add more public car listing URLs below:
+    # "https://example.com",
+]
 
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        context = browser.new_context(
-            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
-            viewport={"width": 1280, "height": 800}
+api_key = os.environ["GEMINI_API_KEY"]
+client = genai.Client(api_key=api_key)
+
+raw_pages_text = ""
+
+# 2. Fetch clean text from each website using Jina Reader
+for url in TARGET_URLS:
+    try:
+        reader_url = f"https://jina.ai{url}"
+        response = requests.get(reader_url, timeout=30)
+        if response.status_code == 200:
+            raw_pages_text += f"\n--- SOURCE: {url} ---\n{response.text[:25000]}\n"
+    except Exception as e:
+        print(f"Failed to fetch {url}: {e}")
+
+# 3. Ask Gemini to extract all cars into your exact JSON format
+if raw_pages_text.strip():
+    prompt = f"""
+    Extract all Swat / Malakand NCP car listings from the webpage text below.
+    Return ONLY a valid JSON array matching this exact schema:
+    [
+      {{
+        "car": "Car Make, Model & Year",
+        "demand": "Price in lakh or Contact seller",
+        "location": "Area in Swat (e.g., Mingora, Matta, Khwazakhela)",
+        "details": "Mileage, transmission, fuel, paint condition, seller contact if listed",
+        "link": "Direct link to the car or source website"
+      }}
+    ]
+
+    WEBPAGE TEXT:
+    {raw_pages_text}
+    """
+
+    res = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            response_mime_type="application/json",
+            temperature=0.1,
         )
-        page = context.new_page()
+    )
 
-        # 1. Scrape real Swat car listings from OLX Pakistan (Swat / Mingora)
-        try:
-            page.goto("https://olx.com.pk", timeout=35000)
-            page.wait_for_timeout(5000)
-            items = page.locator("li[aria-label='Listing']").all()
-            for item in items[:20]:
-                text = " ".join(item.inner_text().split())
-                a_tag = item.locator("a").first
-                href = a_tag.get_attribute("href") if a_tag.count() > 0 else ""
-                if href and len(text) > 15:
-                    full_url = href if href.startswith("http") else f"https://olx.com.pk{href}"
-                    if full_url not in seen:
-                        seen.add(full_url)
-                        listings.append({
-                            "title": text[:220],
-                            "source": "OLX Swat Cars",
-                            "link": full_url,
-                            "updated_at": datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
-                        })
-        except Exception as e:
-            print(f"OLX Swat error: {e}")
-
-        # 2. Search DuckDuckGo Lite (no JS blocking) for public Facebook Swat NCP group posts
-        try:
-            page.goto("https://duckduckgo.com", timeout=30000)
-            page.fill("input[name='q']", "site:facebook.com NCP cars Swat Mingora")
-            page.press("input[name='q']", "Enter")
-            page.wait_for_timeout(4000)
-
-            links = page.locator("a.result-link").all()
-            snippets = page.locator("td.result-snippet").all()
-            for i, link_el in enumerate(links[:15]):
-                href = link_el.get_attribute("href") or ""
-                title = " ".join(link_el.inner_text().split())
-                desc = " ".join(snippets[i].inner_text().split()) if i < len(snippets) else ""
-                if "facebook.com" in href and href not in seen:
-                    seen.add(href)
-                    listings.append({
-                        "title": title,
-                        "details": desc,
-                        "source": "Facebook Swat NCP Post/Group",
-                        "link": href,
-                        "updated_at": datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
-                    })
-        except Exception as e:
-            print(f"DDG Lite Facebook search error: {e}")
-
-        browser.close()
-
-    print(f"Total live Swat listings collected: {len(listings)}")
-    if listings:
+    # 4. Validate and save to cars.json
+    cars_list = json.loads(res.text)
+    if isinstance(cars_list, list) and len(cars_list) > 0:
         with open("cars.json", "w", encoding="utf-8") as f:
-            json.dump(listings, f, ensure_ascii=False, indent=2)
-
-if __name__ == "__main__":
-    scrape_live_swat_cars()
+            json.dump(cars_list, f, indent=2, ensure_ascii=False)
+        print(f"✅ Saved {len(cars_list)} cars to cars.json!")
+else:
+    print("⚠️ No webpage text fetched.")
