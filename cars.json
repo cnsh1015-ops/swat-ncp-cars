@@ -1,23 +1,58 @@
 [
   {
-    "car": "Toyota Vitz 2014",
-    "demand": "16.5 lakh",
+    "car": "Toyota Aqua 2018",
+    "demand": "24 lakh",
     "location": "Mingora, Swat",
-    "details": "NCP, silver color, genuine condition, chilled AC",
-    "link": "https://facebook.com"
+    "details": "NCP, Hybrid, 130,000 km, fresh condition",
+    "link": "https://northwheels.pk"
   },
   {
-    "car": "Daihatsu Mira 2016",
-    "demand": "14.8 lakh",
-    "location": "Kabal, Swat",
-    "details": "NCP, white color, push start, one piece touchup",
-    "link": "https://facebook.com"
+    "car": "Toyota Aqua 2018",
+    "demand": "25.99 lakh",
+    "location": "Mingora Bypass, Swat",
+    "details": "NCP, Hybrid, 55,000 km low mileage",
+    "link": "https://northwheels.pk"
   },
   {
-    "car": "PASTE CAR NAME & YEAR HERE",
-    "demand": "PASTE PRICE HERE (e.g. 19 lakh)",
-    "location": "PASTE SWAT AREA (e.g. Khwazakhela, Swat)",
-    "details": "PASTE THE FACEBOOK POST TEXT & PHONE NUMBER HERE",
-    "link": "PASTE THE FACEBOOK POST LINK HERE"
+    "car": "Toyota Vitz Jewela 2012",
+    "demand": "15.3 lakh",
+    "location": "Bara Durushkhela, Matta, Swat",
+    "details": "NCP, Petrol, 124,000 km, Engine 10/10, 4WD working",
+    "link": "https://northwheels.pk"
+  },
+  {
+    "car": "Toyota Noah 2006",
+    "demand": "11.99 lakh",
+    "location": "Kanju New Bypass, Swat",
+    "details": "NCP, Petrol, 155,000 km, family van",
+    "link": "https://northwheels.pk"
+  },
+  {
+    "car": "Honda Vezel G 2014",
+    "demand": "24.99 lakh",
+    "location": "Khwazakhela, Swat",
+    "details": "NCP, Hybrid, 64,000 km",
+    "link": "https://northwheels.pk"
+  },
+  {
+    "car": "Suzuki Swift 2012",
+    "demand": "14.5 lakh",
+    "location": "Mingora Bypass, Swat",
+    "details": "NCP, Petrol, 78,000 km",
+    "link": "https://northwheels.pk"
+  },
+  {
+    "car": "Toyota Premio X 2013",
+    "demand": "27.5 lakh",
+    "location": "Kanju New Bypass, Swat",
+    "details": "NCP, Petrol, 75,000 km",
+    "link": "https://northwheels.pk"
+  },
+  {
+    "car": "Toyota Prado TX 2011 & Lexus 2016",
+    "demand": "Contact seller",
+    "location": "Khwazakhela, Swat",
+    "details": "NCP Frame available, ZX 2016, Lexus 2016, TX 2011 models, Contact: 0347-5256918",
+    "link": "https://facebook.com"
   }
 ]
