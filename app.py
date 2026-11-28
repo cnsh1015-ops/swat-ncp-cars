@@ -6,7 +6,9 @@ from google import genai
 st.set_page_config(page_title="Swat NCP Car Finder", page_icon="🚗")
 st.title("🚗 Swat NCP Car Finder AI")
 
-client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
+# Strip removes any accidental spaces or newlines around your API key
+api_key = st.secrets["GEMINI_API_KEY"].strip()
+client = genai.Client(api_key=api_key)
 
 RAW_JSON_URL = "https://githubusercontent.com"
 
@@ -41,19 +43,22 @@ if prompt := st.chat_input("Ask e.g., Show me NCP cars in Mingora with Facebook 
     st.session_state.messages.append({"role": "user", "content": prompt})
     st.chat_message("user").write(prompt)
 
-    try:
-        response = client.models.generate_content(
-            model="gemini-2.5-flash",
-            contents=f"{system_instruction}\n\nUser Question: {prompt}"
-        )
-        reply_text = response.text
-    except Exception:
-        # Automatic backup model if the first model is temporarily busy
-        response = client.models.generate_content(
-            model="gemini-2.5-flash-lite",
-            contents=f"{system_instruction}\n\nUser Question: {prompt}"
-        )
-        reply_text = response.text
+    reply_text = None
+    last_error = ""
+    # Automatically tries your active AI Studio models in order
+    for model_name in ["gemini-4-hydrogen", "gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash"]:
+        try:
+            response = client.models.generate_content(
+                model=model_name,
+                contents=f"{system_instruction}\n\nUser Question: {prompt}"
+            )
+            reply_text = response.text
+            break
+        except Exception as e:
+            last_error = f"{model_name}: {e}"
+
+    if not reply_text:
+        reply_text = f"⚠️ Could not connect to Gemini. Details: `{last_error}`"
 
     st.session_state.messages.append({"role": "assistant", "content": reply_text})
     st.chat_message("assistant").write(reply_text)
