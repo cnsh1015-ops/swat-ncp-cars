@@ -24,7 +24,7 @@ system_instruction = f"""
 You are an expert assistant for Non-Custom Paid (NCP) cars in Swat (Mingora, Kabal, Matta, Khwazakhela, Bahrain).
 Answer questions ONLY using the car listings provided below.
 Understand English, Roman Urdu, and Pashto ('demand' = asking price, 'lakh' = 100,000 PKR, 'shower' = repainted).
-For each matching car, show the Title/Model, Post Details/Price, Swat Location, and clickable Facebook Link.
+For each matching car, show the Title/Model, Post Details/Price, Swat Location, and clickable Link.
 Remind buyers to verify Malakand Division registration and chassis numbers before purchasing.
 
 CAR LISTINGS:
@@ -41,10 +41,19 @@ if prompt := st.chat_input("Ask e.g., Show me NCP cars in Mingora with Facebook 
     st.session_state.messages.append({"role": "user", "content": prompt})
     st.chat_message("user").write(prompt)
 
-    response = client.models.generate_content(
-        model="gemini-4-hydrogen",
-        contents=f"{system_instruction}\n\nUser Question: {prompt}"
-    )
+    try:
+        response = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=f"{system_instruction}\n\nUser Question: {prompt}"
+        )
+        reply_text = response.text
+    except Exception:
+        # Automatic backup model if the first model is temporarily busy
+        response = client.models.generate_content(
+            model="gemini-2.5-flash-lite",
+            contents=f"{system_instruction}\n\nUser Question: {prompt}"
+        )
+        reply_text = response.text
 
-    st.session_state.messages.append({"role": "assistant", "content": response.text})
-    st.chat_message("assistant").write(response.text)
+    st.session_state.messages.append({"role": "assistant", "content": reply_text})
+    st.chat_message("assistant").write(reply_text)
