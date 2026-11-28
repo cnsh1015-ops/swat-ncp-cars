@@ -2,9 +2,7 @@ name: Auto Update Swat NCP Cars
 
 on:
   schedule:
-    # Runs automatically every 6 hours
     - cron: '0 */6 * * *'
-  # Also lets you click a "Run workflow" button anytime to test immediately
   workflow_dispatch:
 
 permissions:
@@ -21,6 +19,12 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+
+      - name: Install Playwright & Chromium
+        run: |
+          pip install playwright
+          playwright install chromium
+          playwright install-deps chromium
 
       - name: Run auto_fetch.py
         run: python auto_fetch.py
